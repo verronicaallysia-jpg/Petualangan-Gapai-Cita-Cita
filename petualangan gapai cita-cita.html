@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Gapai Cita-Cita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F2FE 50%, #38BDF8 100%);
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Matahari & Awan */
+        .sun {
+            position: absolute;
+            top: 40px;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FFF 0%, #FEF08A 20%, #FBBF24 50%, #F59E0B 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 40px #FBBF24, 0 0 100px rgba(251, 191, 36, 0.6);
+            z-index: 1;
+            animation: glowSun 3s infinite alternate;
+        }
+
+        @keyframes glowSun {
+            from { transform: scale(1); filter: brightness(1); }
+            to { transform: scale(1.05); filter: brightness(1.2); }
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.7;
+            filter: blur(6px);
+            z-index: 2;
+            animation: moveCloud linear infinite;
+        }
+
+        @keyframes moveCloud {
+            from { left: -250px; }
+            to { left: 100vw; }
+        }
+
+        /* Laut & Efek */
+        .sea {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 40vh;
+            background: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            top: -10px;
+            width: 200%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            animation: wave 12s linear infinite;
+        }
+
+        @keyframes wave {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Jembatan Gantung - Besar & Kokoh */
+        .bridge-container {
+            position: absolute;
+            bottom: 33vh;
+            left: 150px;
+            right: 150px;
+            height: 50px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+        }
+
+        .rope {
+            position: absolute;
+            width: 100%;
+            height: 5px;
+            background: #451A03;
+            top: 0;
+            box-shadow: 0 28px 0 #451A03;
+        }
+
+        .bridge-plank-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .plank {
+            width: 18px;
+            height: 35px;
+            background: #78350F;
+            border-radius: 4px;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        /* Pulau - Kecil Proporsional */
+        .island {
+            position: absolute;
+            bottom: 25vh;
+            width: 320px;
+            height: 140px;
+            background: linear-gradient(to bottom, #4ADE80, #16A34A);
+            border-radius: 50% 50% 0 0;
+            z-index: 5;
+            box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1), 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .building-base {
+            position: absolute;
+            bottom: 35px;
+            z-index: 10;
+        }
+
+        .island-label {
+            position: absolute;
+            top: -60px;
+            width: 200px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #064e3b;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        #start-island { left: -60px; }
+        #success-island { right: -60px; }
+
+        /* Karakter */
+        #character-container {
+            position: absolute;
+            bottom: 37vh;
+            left: 80px;
+            z-index: 25;
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #character-emoji {
+            font-size: 60px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+
+        .walking #character-emoji {
+            animation: bounce 0.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Tanaman & Bunga */
+        .garden-item {
+            position: absolute;
+            z-index: 6;
+            animation: itemSway 3s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+
+        @keyframes itemSway {
+            from { transform: rotate(-5deg); }
+            to { transform: rotate(5deg); }
+        }
+
+        /* UI Kontrol */
+        .step-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            text-align: center;
+        }
+
+        .step-card.active { border-color: #FBBF24; transform: scale(1.05); }
+        .step-card.disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 350px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sun"></div>
+    <div id="clouds"></div>
+
+    <!-- Jembatan -->
+    <div class="bridge-container">
+        <div class="rope"></div>
+        <div class="bridge-plank-container" id="bridge-planks"></div>
+    </div>
+
+    <!-- Pulau Start -->
+    <div id="start-island" class="island">
+        <div class="island-label">Mulai Mimpi</div>
+        <div class="building-base">
+            <div class="text-7xl">🏠</div>
+        </div>
+    </div>
+    
+    <!-- Pulau Finish -->
+    <div id="success-island" class="island">
+        <div class="island-label">Sukses Gapai Cita-Cita</div>
+        <div class="building-base">
+            <div class="text-8xl">🏰</div>
+        </div>
+    </div>
+
+    <!-- Karakter -->
+    <div id="character-container">
+        <div id="character-emoji">👦</div>
+        <div id="label" class="mt-2 text-[12px] font-bold bg-black/60 text-white px-3 py-1 rounded-full opacity-0">Anak Pintar</div>
+    </div>
+
+    <div class="sea"><div class="wave"></div></div>
+    <div id="garden"></div>
+
+    <!-- Menu Belajar Anak -->
+    <div id="ui" class="fixed bottom-6 left-0 w-full z-50 px-4">
+        <div class="max-w-sm mx-auto grid grid-cols-3 gap-2">
+            <div id="btn-1" class="step-card active" onclick="openInfo(1)">
+                <div class="text-2xl">📚</div>
+                <div class="text-[10px] font-bold mt-1 uppercase">Belajar</div>
+            </div>
+            <div id="btn-2" class="step-card disabled" onclick="openInfo(2)">
+                <div class="text-2xl">🙏</div>
+                <div class="text-[10px] font-bold mt-1 uppercase">Berdoa</div>
+            </div>
+            <div id="btn-3" class="step-card disabled" onclick="openInfo(3)">
+                <div class="text-2xl">🏃‍♂️</div>
+                <div class="text-[10px] font-bold mt-1 uppercase">Berusaha</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div id="modal" class="modal">
+        <div id="m-icon" class="text-6xl mb-3"></div>
+        <h2 id="m-title" class="text-xl font-extrabold mb-1 text-blue-600"></h2>
+        <p id="m-desc" class="text-gray-600 text-sm leading-relaxed mb-5"></p>
+        <button onclick="startMove()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black py-3 rounded-xl font-extrabold shadow-lg transition-all">AYO MELANGKAH!</button>
+    </div>
+
+    <!-- Final Message -->
+    <div id="final" class="modal">
+        <div class="text-7xl mb-3">🏆</div>
+        <h2 class="text-2xl font-black text-green-600">YAY! KAMU SUKSES!</h2>
+        <p class="text-gray-600 text-sm">Hebat! Dengan rajin belajar, selalu berdoa, dan tidak menyerah, sekarang cita-citamu sudah tercapai!</p>
+        <button onclick="location.reload()" class="mt-4 text-blue-500 font-bold underline">Main Lagi</button>
+    </div>
+
+    <script>
+        const steps = {
+            1: { 
+                title: "Siapkan Ilmu", 
+                icon: "📚", 
+                desc: "Belajar itu seperti mengisi tas dengan lampu. Tanpa ilmu, jalan menuju mimpi akan gelap!", 
+                char: "🧑‍🎓", 
+                label: "Siap Belajar" 
+            },
+            2: { 
+                title: "Minta Restu", 
+                icon: "🙏", 
+                desc: "Berdoa itu minta tolong sama Tuhan supaya perjalananmu aman dan selalu semangat!", 
+                char: "🧘", 
+                label: "Anak Baik" 
+            },
+            3: { 
+                title: "Jangan Menyerah", 
+                icon: "🏃‍♂️", 
+                desc: "Berusaha itu artinya kakimu harus terus melangkah. Kalau jatuh, bangun lagi sampai sampai!", 
+                char: "🚀", 
+                label: "Pengejar Mimpi" 
+            }
+        };
+
+        let current = 0;
+        let selected = 0;
+
+        window.onload = () => {
+            setupClouds();
+            setupBridge();
+            setupGarden();
+        };
+
+        function setupClouds() {
+            const container = document.getElementById('clouds');
+            for(let i=0; i<5; i++) {
+                const c = document.createElement('div');
+                c.className = 'cloud';
+                c.style.width = (120 + Math.random()*80) + 'px';
+                c.style.height = '35px';
+                c.style.top = (5 + Math.random()*15) + '%';
+                c.style.animationDuration = (25 + Math.random()*15) + 's';
+                c.style.animationDelay = -(Math.random()*20) + 's';
+                container.appendChild(c);
+            }
+        }
+
+        function setupBridge() {
+            const container = document.getElementById('bridge-planks');
+            for(let i=0; i<28; i++) {
+                const p = document.createElement('div');
+                p.className = 'plank';
+                container.appendChild(p);
+            }
+        }
+
+        function setupGarden() {
+            const sw = window.innerWidth;
+            const garden = document.getElementById('garden');
+            
+            // Pulau Kiri
+            for(let i=0; i<35; i++) {
+                let x = Math.random() * 240 - 50;
+                if (x > 180) continue; 
+                if (x > 50 && x < 130) x += 60;
+                spawnItem(garden, x, 26 + Math.random()*6, ['🌱', '🌿', '🍃']);
+            }
+
+            // Pulau Kanan
+            for(let i=0; i<45; i++) {
+                let x = (sw - 270) + Math.random() * 280;
+                let centerX = sw - 100;
+                if (x < sw - 200) continue;
+                if (x > centerX - 70 && x < centerX + 70) x += 80;
+                spawnItem(garden, x, 26 + Math.random()*8, ['🌸', '🌼', '🌻', '🌷']);
+            }
+        }
+
+        function spawnItem(parent, x, y, items) {
+            const el = document.createElement('div');
+            el.className = 'garden-item';
+            el.innerText = items[Math.floor(Math.random()*items.length)];
+            el.style.left = x + 'px';
+            el.style.bottom = y + 'vh';
+            el.style.fontSize = (18 + Math.random()*10) + 'px';
+            el.style.animationDelay = Math.random()*3 + 's';
+            parent.appendChild(el);
+        }
+
+        function openInfo(step) {
+            if(step !== current + 1) return;
+            selected = step;
+            const data = steps[step];
+            document.getElementById('m-icon').innerText = data.icon;
+            document.getElementById('m-title').innerText = data.title;
+            document.getElementById('m-desc').innerText = data.desc;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function startMove() {
+            document.getElementById('modal').style.display = 'none';
+            const cont = document.getElementById('character-container');
+            const emo = document.getElementById('character-emoji');
+            const lbl = document.getElementById('label');
+            
+            cont.classList.add('walking');
+            lbl.style.opacity = '0';
+
+            const sw = window.innerWidth;
+            let targetX = selected === 1 ? sw * 0.35 : selected === 2 ? sw * 0.62 : sw - 110;
+
+            cont.style.left = targetX + 'px';
+            current = selected;
+            updateUI();
+
+            setTimeout(() => {
+                cont.classList.remove('walking');
+                emo.innerText = steps[current].char;
+                lbl.innerText = steps[current].label;
+                lbl.style.opacity = '1';
+                if(current === 3) setTimeout(() => document.getElementById('final').style.display = 'block', 600);
+            }, 1500);
+        }
+
+        function updateUI() {
+            for(let i=1; i<=3; i++) {
+                const b = document.getElementById('btn-' + i);
+                b.className = `step-card ${i === current + 1 ? 'active' : 'disabled'}`;
+            }
+            if(current === 3) document.getElementById('ui').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
